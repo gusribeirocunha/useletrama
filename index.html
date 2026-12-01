@@ -6,6 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LeTrama</title>
 <meta name="description" content="Bolsas de crochê 100% artesanais, feitas à mão, uma a uma.">
+<meta name="theme-color" content="#F4F2EE">
+
+<!-- Prévia ao compartilhar o link (WhatsApp, Instagram, etc.).
+     IMPORTANTE: troque og:image e og:url pelo endereço completo do seu site quando publicar. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="LeTrama">
+<meta property="og:title" content="LeTrama — Bolsas de crochê artesanais">
+<meta property="og:description" content="Sem pressa e sem duas peças exatamente iguais. Bolsas de crochê autorais, feitas à mão, uma a uma.">
+<meta property="og:image" content="https://SEU-DOMINIO.com.br/marsh.jpeg">
+<meta property="og:url" content="https://SEU-DOMINIO.com.br/">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -721,6 +735,169 @@
     .stat b{ font-size:1.35rem; }
     .stat span{ display:block; font-size:.8rem; line-height:1.3; }
   }
+
+  /* ================================================================
+     POLIMENTO: animações e detalhes
+     ================================================================ */
+  html{ scroll-padding-top: 76px; }                 /* âncoras não ficam escondidas atrás do header */
+  header.site{ transition: box-shadow .25s ease; }
+  header.site.compact{ box-shadow: 0 6px 22px rgba(0,0,0,.05); }
+
+  /* Fotos dos cards: zoom suave + segunda foto ao passar o mouse */
+  .card .swatch{ overflow:hidden; }
+  .swatch img{ transition: transform .7s cubic-bezier(.2,.7,.3,1), opacity .45s ease; }
+  .swatch img.alt{ position:absolute; inset:0; opacity:0; }
+  @media (hover:hover){
+    .card:hover .swatch img{ transform: scale(1.04); }
+    .card:hover .swatch img.alt{ opacity:1; }
+  }
+  #galleryImg{ transition: opacity .25s ease; }
+
+  /* Barra de progresso do frete grátis (no carrinho) */
+  .free-bar{ margin-bottom: 1rem; }
+  .free-bar p{ margin: 0 0 .5rem; font-size: .84rem; color: var(--ink); }
+  .free-track{ height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .free-fill{
+    display:block; height:100%; width:0;
+    background: var(--accent); border-radius: inherit;
+    transition: width .6s cubic-bezier(.2,.7,.3,1), background .3s ease;
+  }
+  .free-bar.is-done .free-fill{ background: var(--moss); }
+  .free-bar[hidden]{ display:none; }
+
+  /* Janela de detalhes entra com leve zoom (no computador) */
+  @media (min-width: 721px){
+    .modal-panel{ transform: translateY(14px) scale(.98); transition: transform .3s cubic-bezier(.2,.7,.3,1); }
+    .modal.open .modal-panel{ transform:none; }
+  }
+
+  /* Animações — só para quem não pediu "reduzir movimento" no aparelho */
+  @media (prefers-reduced-motion: no-preference){
+    .js .sr{
+      opacity:0; transform: translateY(20px);
+      transition: opacity .7s cubic-bezier(.2,.7,.3,1) var(--d, 0s),
+                  transform .7s cubic-bezier(.2,.7,.3,1) var(--d, 0s);
+    }
+    .js .sr.in{ opacity:1; transform:none; }
+    .cart-count.bump{ animation: bump .45s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes bump{
+      0%{ transform: scale(1); }
+      40%{ transform: scale(1.5); }
+      100%{ transform: scale(1); }
+    }
+  }
+
+  /* ================================================================
+     TOPO ANIMADO · FILTROS · WHATSAPP FLUTUANTE
+     ================================================================ */
+
+  /* Fotos do topo: movimento de rolagem (parallax) */
+  .hero-gallery figure{ translate: 0 var(--py, 0px); will-change: translate; }
+
+  /* Filtros e ordenação */
+  .toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    gap: 1rem 1.5rem; flex-wrap: wrap;
+    margin-bottom: 1.8rem;
+  }
+  .chips{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .chip{
+    background:none; border:1px solid var(--border); color: var(--ink);
+    border-radius: 999px; padding: .5rem 1.15rem;
+    font-size: .88rem; cursor:pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .chip:hover{ border-color: var(--ink); }
+  .chip.is-active{ background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .sort{ display:flex; align-items:center; gap:.6rem; font-size:.88rem; color: var(--ink-soft); }
+  .sort select{
+    appearance:none; -webkit-appearance:none;
+    border: 1px solid var(--border); background-color: var(--surface); color: var(--ink);
+    border-radius: 999px; padding: .5rem 2.3rem .5rem 1.1rem;
+    font: inherit; font-size: .88rem; cursor:pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position: right .95rem center; background-size: 10px;
+  }
+  .sort select:hover{ border-color: var(--ink); }
+
+  /* WhatsApp flutuante */
+  .wa-float{
+    position:fixed; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 35;
+    display:flex; align-items:center; gap:.6rem;
+    text-decoration:none;
+    opacity:0; pointer-events:none; transform: translateY(12px);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .wa-float.show{ opacity:1; pointer-events:auto; transform:none; }
+  .wa-icon{
+    position:relative;
+    width:56px; height:56px; border-radius:50%;
+    background: var(--accent); color: var(--on-accent);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .wa-icon svg{ width:28px; height:28px; }
+  .wa-icon::after{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border: 2px solid var(--accent); opacity:0; pointer-events:none;
+  }
+  .wa-float:hover .wa-icon{ background: var(--accent-soft); transform: scale(1.06); }
+  .wa-label{
+    order:-1;
+    background: var(--surface); color: var(--ink);
+    font-size:.85rem; white-space:nowrap;
+    padding:.5rem .9rem; border-radius:999px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.12);
+    opacity:0; transform: translateX(8px); pointer-events:none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  @media (hover:hover){
+    .wa-float:hover .wa-label{ opacity:1; transform:none; }
+  }
+  @media (max-width: 720px){
+    .toolbar{ flex-direction:column; align-items:stretch; }
+    .sort{ justify-content:space-between; }
+    .sort select{ flex:1; max-width: 220px; }
+    .wa-float{ right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    .wa-icon{ width:52px; height:52px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference){
+    /* Entrada do topo: as 3 fotos sobem em sequência, com um zoom lento por dentro */
+    .hero-photo{ animation: heroPhoto 1.1s cubic-bezier(.2,.7,.3,1) backwards; }
+    .hero-photo img{ animation: heroZoom 1.9s cubic-bezier(.2,.7,.3,1) backwards; }
+    .hero-photo:nth-child(1), .hero-photo:nth-child(1) img{ animation-delay: .1s; }
+    .hero-photo:nth-child(2), .hero-photo:nth-child(2) img{ animation-delay: .28s; }
+    .hero-photo:nth-child(3), .hero-photo:nth-child(3) img{ animation-delay: .46s; }
+    @keyframes heroPhoto{
+      from{ opacity:0; transform: translateY(56px) scale(.95); clip-path: inset(22% 0 0 0); }
+      to  { opacity:1; transform: none;                        clip-path: inset(0 0 0 0); }
+    }
+    @keyframes heroZoom{
+      from{ transform: scale(1.22); }
+      to  { transform: scale(1); }
+    }
+    /* texto e botão entram depois das fotos */
+    .hero-copy h1.reveal{ animation-delay: .75s; }
+    .hero-copy p.reveal{ animation-delay: .9s; }
+    .hero-copy a.reveal{ animation-delay: 1.05s; }
+
+    /* cards reaparecem com fade ao trocar filtro/ordem */
+    .card-in{ animation: cardIn .5s cubic-bezier(.2,.7,.3,1) backwards; animation-delay: var(--d, 0s); }
+    @keyframes cardIn{
+      from{ opacity:0; transform: translateY(16px); }
+      to  { opacity:1; transform: none; }
+    }
+
+    /* anel suave pulsando no botão do WhatsApp */
+    .wa-float.show .wa-icon::after{ animation: waPulse 2.8s ease-out infinite; }
+    @keyframes waPulse{
+      0%  { transform: scale(1);   opacity:.45; }
+      100%{ transform: scale(1.7); opacity:0; }
+    }
+  }
 </style>
 </head>
 <body>
@@ -762,9 +939,9 @@
   <section class="hero">
     <div class="wrap">
       <div class="hero-gallery">
-        <figure class="reveal"><img src="./black.png" alt="Bolsa de crochê preta"></figure>
-        <figure class="reveal d1"><img src="./marsh.jpeg" alt="Bolsa de crochê off-white"></figure>
-        <figure class="reveal d2"><img src="./pistaccio.png" alt="Bolsa de crochê verde"></figure>
+        <figure class="hero-photo"><img src="./black.png" alt="Bolsa de crochê preta"></figure>
+        <figure class="hero-photo"><img src="./marsh.jpeg" alt="Bolsa de crochê off-white"></figure>
+        <figure class="hero-photo"><img src="./pistaccio.png" alt="Bolsa de crochê verde"></figure>
       </div>
       <div class="hero-copy">
         <h1 class="reveal d1">Sem pressa e sem duas peças exatamente iguais.</h1>
@@ -788,6 +965,22 @@
         <div>
           <h2>A coleção</h2>
           <p>Dez modelos, dez personalidades — todos com a mesma dedicação manual.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="Filtrar por categoria">
+          <button type="button" class="chip is-active" data-cat="todas" aria-pressed="true">Todas</button>
+          <button type="button" class="chip" data-cat="bolsas" aria-pressed="false">Bolsas</button>
+          <button type="button" class="chip" data-cat="clutches" aria-pressed="false">Clutches</button>
+        </div>
+        <div class="sort">
+          <label for="sortSelect">Ordenar</label>
+          <select id="sortSelect">
+            <option value="destaque">Em destaque</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="az">Nome (A–Z)</option>
+          </select>
         </div>
       </div>
       <div class="grid" id="productGrid"></div>
@@ -834,6 +1027,14 @@
   <p class="copyright">© 2026 LeTrama. Todos os direitos reservados.</p>
 </footer>
 
+<!-- ---------- WHATSAPP FLUTUANTE ---------- -->
+<a class="wa-float" id="waFloat" href="#" aria-label="Falar pelo WhatsApp">
+  <span class="wa-label">Fale com a gente</span>
+  <span class="wa-icon">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </span>
+</a>
+
 <!-- ---------- CART DRAWER ---------- -->
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="cartDrawer" aria-label="Carrinho de compras">
@@ -843,6 +1044,10 @@
   </div>
   <div class="drawer-items" id="drawerItems"></div>
   <div class="drawer-foot">
+    <div class="free-bar" id="freeBar" hidden>
+      <p id="freeText"></p>
+      <div class="free-track"><span class="free-fill" id="freeFill"></span></div>
+    </div>
     <div class="ship" id="shipBox">
       <label for="cepInput">Calcular frete</label>
       <div class="ship-row">
@@ -1092,7 +1297,17 @@
   // grid e no item do carrinho; se não houver nenhuma, volta vazio e
   // o fundo colorido do swatch aparece normalmente.
   function swatchContent(p){
-    return (p.images && p.images.length) ? `<img src="${p.images[0]}" alt="${p.name}">` : '';
+    return (p.images && p.images.length) ? `<img src="${p.images[0]}" alt="${p.name}" loading="lazy" decoding="async">` : '';
+  }
+
+  // Fotos do card da vitrine: foto de capa + (se houver) a segunda foto,
+  // que aparece por cima ao passar o mouse.
+  function gridPhotos(p){
+    if (!(p.images && p.images.length)) return '';
+    const alt = p.images[1]
+      ? `<img class="alt" src="${p.images[1]}" alt="" aria-hidden="true" loading="lazy" decoding="async">`
+      : '';
+    return `<img src="${p.images[0]}" alt="${p.name}" loading="lazy" decoding="async">${alt}`;
   }
 
   // Selo "Esgotada" mostrado por cima da foto/quadro quando soldOut = true
@@ -1110,7 +1325,21 @@
   const optColor = m => (m.option && m.option.color) || (m.colors && m.colors[0]) || '#ccc';
   const optLabel = m => (m.option && m.option.label) || m.name;
 
-  products.filter(p => !p.variantOf).forEach(p => {
+  // Categoria: por padrão vem do nome ("Clutch ..." = clutches, o resto = bolsas).
+  // Se quiser forçar, adicione  category: 'bolsas'  ou  category: 'clutches'  no produto.
+  const catOf = p => p.category || (/^clutch/i.test(p.name) ? 'clutches' : 'bolsas');
+  let currentCat = 'todas';
+  let currentSort = 'destaque';
+
+  function renderGrid(initial){
+    let list = products.filter(p => !p.variantOf);
+    if (currentCat !== 'todas') list = list.filter(p => catOf(p) === currentCat);
+    if (currentSort === 'menor')      list = [...list].sort((a, b) => a.price - b.price);
+    else if (currentSort === 'maior') list = [...list].sort((a, b) => b.price - a.price);
+    else if (currentSort === 'az')    list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    grid.innerHTML = '';
+    let cardIdx = 0;
+    list.forEach(p => {
     const { members } = groupOf(p);
     const allSold = members.every(m => m.soldOut);
     // bolinhas de cor (nas bolsas de uma cor só elas aparecem apenas no celular)
@@ -1133,9 +1362,10 @@
     else                   action = `<button class="btn small full" data-add="${p.id}">Adicionar ao carrinho</button>`;
 
     const card = document.createElement('article');
-    card.className = 'card' + (allSold ? ' is-sold' : '');
+    card.className = 'card' + (allSold ? ' is-sold' : '') + (initial ? ' sr' : ' card-in');
+    card.style.setProperty('--d', ((cardIdx++ % 3) * 0.09) + 's');   // entrada escalonada
     card.innerHTML = `
-      <div class="swatch" style="--swatch:${p.swatch}" data-open="${p.id}">${swatchContent(p)}${soldBadge({ soldOut: allSold })}${bag}</div>
+      <div class="swatch" style="--swatch:${p.swatch}" data-open="${p.id}">${gridPhotos(p)}${soldBadge({ soldOut: allSold })}${bag}</div>
       <div class="card-body">
         <h3 data-open="${p.id}">${p.name}</h3>
         <p class="card-price">${money(p.price)}</p>
@@ -1146,6 +1376,25 @@
         <div class="card-actions">${action}</div>
       </div>`;
     grid.appendChild(card);
+    });
+  }
+  renderGrid(true);
+
+  // filtros e ordenação da coleção
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      currentCat = chip.dataset.cat;
+      document.querySelectorAll('.chip').forEach(c => {
+        const on = c === chip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', on);
+      });
+      renderGrid(false);
+    });
+  });
+  document.getElementById('sortSelect').addEventListener('change', (e) => {
+    currentSort = e.target.value;
+    renderGrid(false);
   });
 
   // ---------------- Cart state ----------------
@@ -1168,7 +1417,15 @@
     cart[id] = 1;
     saveCart();
     renderCart();
+    bumpCart();
     openCart();
+  }
+  // pequeno "pulo" no contador do carrinho ao adicionar uma peça
+  function bumpCart(){
+    const el = document.getElementById('cartCount');
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
   }
   function removeItem(id){
     delete cart[id];
@@ -1243,6 +1500,18 @@
     const totalEl = document.getElementById('cartTotal');
     const shipEl = document.getElementById('cartShipping');
     shipBox.hidden = subtotal <= 0;
+
+    // barra de progresso do frete grátis
+    const freeBar = document.getElementById('freeBar');
+    freeBar.hidden = subtotal <= 0;
+    if (subtotal > 0){
+      const reached = subtotal >= FREE_SHIPPING_MIN;
+      freeBar.classList.toggle('is-done', reached);
+      document.getElementById('freeText').textContent = reached
+        ? 'Você ganhou frete grátis!'
+        : `Faltam ${money(FREE_SHIPPING_MIN - subtotal)} para o frete grátis`;
+      document.getElementById('freeFill').style.width = Math.min(100, (subtotal / FREE_SHIPPING_MIN) * 100) + '%';
+    }
     if (subtotal <= 0){ shipRow.hidden = true; totalEl.textContent = money(0); return; }
 
     const cost = shippingCost(subtotal);
@@ -1264,8 +1533,7 @@
     if (cost === 0){
       setShipMsg(shipTo ? `Entrega para ${shipTo.city}/${shipTo.uf} — frete grátis!` : 'Frete grátis neste pedido!', 'ok');
     } else {
-      const falta = FREE_SHIPPING_MIN - subtotal;
-      setShipMsg(`Entrega para ${shipTo.city}/${shipTo.uf}. Faltam ${money(falta)} para frete grátis.`, 'ok');
+      setShipMsg(`Entrega para ${shipTo.city}/${shipTo.uf}.`, 'ok');
     }
   }
 
@@ -1440,7 +1708,16 @@
   }
 
   function updateGallery(){
-    document.getElementById('galleryImg').src = galleryImages[galleryIndex];
+    const img = document.getElementById('galleryImg');
+    const next = galleryImages[galleryIndex];
+    // fade: esmaece, troca a foto e volta a aparecer
+    img.style.opacity = 0;
+    setTimeout(() => {
+      const show = () => { img.style.opacity = 1; };
+      img.onload = show;
+      img.src = next;
+      setTimeout(show, 450);   // garantia caso a foto já esteja em cache
+    }, 180);
     document.querySelectorAll('#galleryDots button').forEach((b, i) => {
       b.classList.toggle('is-active', i === galleryIndex);
     });
@@ -1533,6 +1810,51 @@
     const update = () => header.classList.toggle('compact', window.scrollY > 40);
     window.addEventListener('scroll', update, { passive: true });
     update();
+  })();
+
+  // ---------------- WhatsApp flutuante (aparece depois de rolar um pouco) ----------------
+  (function(){
+    const wa = document.getElementById('waFloat');
+    wa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá! Vim pelo site da LeTrama e gostaria de mais informações.')}`;
+    wa.target = '_blank';
+    wa.rel = 'noopener noreferrer';
+    const upd = () => wa.classList.toggle('show', window.scrollY > 320);
+    window.addEventListener('scroll', upd, { passive: true });
+    upd();
+  })();
+
+  // ---------------- Fotos do topo: leve parallax ao rolar ----------------
+  (function(){
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const figs = Array.from(document.querySelectorAll('.hero-gallery figure'));
+    const speed = [-0.05, 0.035, -0.02];          // cada foto se move numa velocidade diferente
+    let ticking = false;
+    const update = () => {
+      const y = Math.min(window.scrollY, 700);
+      figs.forEach((f, i) => f.style.setProperty('--py', (y * speed[i]) + 'px'));
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking){ ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+  })();
+
+  // ---------------- Entrada suave ao rolar a página ----------------
+  (function(){
+    const els = document.querySelectorAll('.statement .wrap, .section-head, .craft-visual, .craft-copy, footer .wrap, .card');
+    els.forEach(el => el.classList.add('sr'));
+    // depois de animar, remove as classes pra não interferir no hover dos cards
+    const reveal = el => {
+      el.classList.add('in');
+      setTimeout(() => el.classList.remove('sr', 'in'), 1300);
+    };
+    if (!('IntersectionObserver' in window)) { els.forEach(reveal); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting){ reveal(en.target); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(el => io.observe(el));
   })();
 
   renderCart();
