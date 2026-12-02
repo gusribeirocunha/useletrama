@@ -865,24 +865,36 @@
   }
 
   @media (prefers-reduced-motion: no-preference){
-    /* Entrada do topo: as 3 fotos sobem em sequência, com um zoom lento por dentro */
-    .hero-photo{ animation: heroPhoto 1.1s cubic-bezier(.2,.7,.3,1) backwards; }
-    .hero-photo img{ animation: heroZoom 1.9s cubic-bezier(.2,.7,.3,1) backwards; }
-    .hero-photo:nth-child(1), .hero-photo:nth-child(1) img{ animation-delay: .1s; }
-    .hero-photo:nth-child(2), .hero-photo:nth-child(2) img{ animation-delay: .28s; }
-    .hero-photo:nth-child(3), .hero-photo:nth-child(3) img{ animation-delay: .46s; }
-    @keyframes heroPhoto{
-      from{ opacity:0; transform: translateY(56px) scale(.95); clip-path: inset(22% 0 0 0); }
-      to  { opacity:1; transform: none;                        clip-path: inset(0 0 0 0); }
+    /* ENTRADA DO TOPO
+       Tudo fica escondido até as fotos terminarem de carregar (a classe "hero-in"
+       é colocada pelo script logo abaixo do topo). Aí as 3 fotos se revelam de
+       baixo pra cima, uma após a outra, com um zoom lento por dentro; depois
+       entram o título, o subtítulo e o botão. */
+    .js .hero-photo,
+    .js .hero-copy > *{ opacity:0; }
+
+    .hero-in .hero-photo{ animation: photoReveal 1.5s cubic-bezier(.77,0,.18,1) both; }
+    .hero-in .hero-photo img{ animation: photoZoom 2.4s cubic-bezier(.16,.8,.3,1) both; }
+    .hero-in .hero-photo:nth-child(1), .hero-in .hero-photo:nth-child(1) img{ animation-delay: .05s; }
+    .hero-in .hero-photo:nth-child(2), .hero-in .hero-photo:nth-child(2) img{ animation-delay: .22s; }
+    .hero-in .hero-photo:nth-child(3), .hero-in .hero-photo:nth-child(3) img{ animation-delay: .39s; }
+    @keyframes photoReveal{
+      from{ opacity:1; clip-path: inset(100% 0 0 0); transform: translateY(40px); }
+      to  { opacity:1; clip-path: inset(0 0 0 0);    transform: none; }
     }
-    @keyframes heroZoom{
-      from{ transform: scale(1.22); }
+    @keyframes photoZoom{
+      from{ transform: scale(1.35); }
       to  { transform: scale(1); }
     }
-    /* texto e botão entram depois das fotos */
-    .hero-copy h1.reveal{ animation-delay: .75s; }
-    .hero-copy p.reveal{ animation-delay: .9s; }
-    .hero-copy a.reveal{ animation-delay: 1.05s; }
+
+    .hero-in .hero-copy > *{ animation: copyRise .9s cubic-bezier(.2,.7,.3,1) both; }
+    .hero-in .hero-copy h1{ animation-delay: .95s; }
+    .hero-in .hero-copy p{ animation-delay: 1.1s; }
+    .hero-in .hero-copy a{ animation-delay: 1.25s; }
+    @keyframes copyRise{
+      from{ opacity:0; transform: translateY(18px); }
+      to  { opacity:1; transform: none; }
+    }
 
     /* cards reaparecem com fade ao trocar filtro/ordem */
     .card-in{ animation: cardIn .5s cubic-bezier(.2,.7,.3,1) backwards; animation-delay: var(--d, 0s); }
@@ -897,6 +909,12 @@
       0%  { transform: scale(1);   opacity:.45; }
       100%{ transform: scale(1.7); opacity:0; }
     }
+  }
+
+  /* Para quem pediu "reduzir movimento" no aparelho: só um fade suave, sem deslocamento */
+  @media (prefers-reduced-motion: reduce){
+    .js .hero-photo, .js .hero-copy > *{ transition: opacity .9s ease; }
+    .hero-in .hero-photo, .hero-in .hero-copy > *{ opacity:1; }
   }
 </style>
 </head>
@@ -944,12 +962,33 @@
         <figure class="hero-photo"><img src="./pistaccio.png" alt="Bolsa de crochê verde"></figure>
       </div>
       <div class="hero-copy">
-        <h1 class="reveal d1">Sem pressa e sem duas peças exatamente iguais.</h1>
-        <p class="lede reveal d2">Bolsas de crochê autorais, criadas uma a uma por uma artesã.</p>
-        <a href="#colecao" class="btn reveal d2">Ver coleção</a>
+        <h1>Sem pressa e sem duas peças exatamente iguais.</h1>
+        <p class="lede">Bolsas de crochê autorais, criadas uma a uma por uma artesã.</p>
+        <a href="#colecao" class="btn">Ver coleção</a>
       </div>
     </div>
   </section>
+
+  <!-- Dispara a animação de entrada do topo assim que as fotos e a fonte carregam -->
+  <script>
+  (function(){
+    var root = document.documentElement, started = false;
+    function go(){ if (started) return; started = true; root.classList.add('hero-in'); }
+    setTimeout(go, 3000);   // garantia: se algo demorar demais, mostra assim mesmo
+    var waits = Array.prototype.map.call(document.querySelectorAll('.hero-photo img'), function(img){
+      if (img.decode) return img.decode().catch(function(){});
+      return new Promise(function(res){
+        if (img.complete) return res();
+        img.addEventListener('load', res, { once: true });
+        img.addEventListener('error', res, { once: true });
+      });
+    });
+    if (document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
+    Promise.all(waits).then(function(){
+      requestAnimationFrame(function(){ requestAnimationFrame(go); });
+    });
+  })();
+  </script>
 
   <!-- ---------- BRAND STATEMENT ---------- -->
   <section class="statement">
