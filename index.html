@@ -1898,5 +1898,119 @@
 
   renderCart();
 </script>
+
+     <!-- ===== CUPOM PROMOCIONAL: cole logo antes de </body> ===== -->
+<style>
+  .coupon[hidden], #discountRow[hidden]{ display:none; }
+  #discountRow{ color: var(--moss); }
+  .drawer-items{ min-height: 120px; }
+  .drawer-foot{ max-height: 68%; overflow-y: auto; }
+</style>
+<script>
+(function(){
+  // Cupons ativos: CÓDIGO EM MAIÚSCULAS : desconto (0.20 = 20%)
+  const COUPONS = { NATAL20: 0.20 };
+  const KEY = 'letrama_cupom';
+  let coupon = null;
+  try { coupon = localStorage.getItem(KEY); } catch(e){}
+  if (!Object.hasOwn(COUPONS, coupon)) coupon = null;
+
+  document.getElementById('subRow').insertAdjacentHTML('beforebegin', `
+    <div class="ship coupon" id="couponBox" hidden>
+      <label for="couponInput">Cupom promocional</label>
+      <div class="ship-row">
+        <input id="couponInput" type="text" autocomplete="off" autocapitalize="characters"
+               maxlength="20" placeholder="Digite seu cupom" aria-describedby="couponMsg">
+        <button class="btn small" id="couponBtn" type="button">Aplicar</button>
+      </div>
+      <p class="ship-msg" id="couponMsg" aria-live="polite"></p>
+      <button class="remove-x" id="couponRemove" type="button" hidden>remover cupom</button>
+    </div>`);
+  document.getElementById('subRow').insertAdjacentHTML('afterend',
+    '<div class="subtotal-row sub" id="discountRow" hidden><span id="discountLabel"></span><span id="discountValue"></span></div>');
+
+  const $ = id => document.getElementById(id);
+  const discountOf = sub => coupon ? Math.round(sub * COUPONS[coupon] * 100) / 100 : 0;
+
+  function message(text, kind){
+    $('couponMsg').textContent = text;
+    $('couponMsg').className = 'ship-msg' + (kind ? ' is-' + kind : '');
+  }
+
+  // acrescenta o desconto ao cálculo de totais que já existe
+  const baseTotals = renderTotals;
+  renderTotals = function(sub){
+    baseTotals(sub);
+    const off = discountOf(sub);
+    $('couponBox').hidden = sub <= 0;
+    $('discountRow').hidden = !off;
+    $('couponRemove').hidden = !coupon;
+    if (coupon) message(`Cupom ${coupon} aplicado.`, 'ok');
+    if (!off) return;
+    $('discountLabel').textContent = `Desconto (${coupon})`;
+    $('discountValue').textContent = `- ${money(off)}`;
+    const cost = shippingCost(sub);
+    $('cartTotal').textContent = cost === null
+      ? `a partir de ${money(sub - off + Math.min(...SHIPPING_TABLE.map(r => r.preco)))}`
+      : money(sub - off + cost);
+  };
+
+  function apply(){
+    const code = $('couponInput').value.trim().toUpperCase();   // aceita maiúsculas e minúsculas
+    if (!Object.hasOwn(COUPONS, code)){
+      coupon = null;
+      try { localStorage.removeItem(KEY); } catch(e){}
+      renderTotals(currentSubtotal());
+      message(code ? 'Cupom inválido.' : 'Digite um cupom.', 'error');
+      return;
+    }
+    coupon = code;
+    try { localStorage.setItem(KEY, code); } catch(e){}
+    $('couponInput').value = code;
+    renderTotals(currentSubtotal());
+  }
+  $('couponBtn').addEventListener('click', apply);
+  $('couponInput').addEventListener('keydown', e => { if (e.key === 'Enter') apply(); });
+  $('couponRemove').addEventListener('click', () => {
+    coupon = null;
+    try { localStorage.removeItem(KEY); } catch(e){}
+    $('couponInput').value = '';
+    message('');
+    renderTotals(currentSubtotal());
+  });
+  if (coupon) $('couponInput').value = coupon;
+
+  // mensagem do WhatsApp com o desconto (troca o botão para remover a ação antiga)
+  const oldBtn = $('checkoutBtn');
+  const newBtn = oldBtn.cloneNode(true);
+  oldBtn.replaceWith(newBtn);
+  newBtn.addEventListener('click', () => {
+    const items = Object.keys(cart).map(id => products.find(p => p.id === id));
+    if (!items.length) return;
+    const sub = currentSubtotal(), off = discountOf(sub), cost = shippingCost(sub);
+    const lines = ['Olá! Gostaria de encomendar:',
+      ...items.map(p => `- ${p.name} (${money(p.price)})`),
+      '', `Subtotal: ${money(sub)}`];
+    if (off) lines.push(`Cupom ${coupon}: - ${money(off)}`);
+    if (cost === null){
+      lines.push('Frete: a combinar', `Total (sem frete): ${money(sub - off)}`);
+    } else {
+      const onde = shipTo ? ` (${shipTo.cep} · ${shipTo.city}/${shipTo.uf})` : '';
+      lines.push(`Frete${onde}: ${cost === 0 ? 'grátis' : money(cost)}`, `Total: ${money(sub - off + cost)}`);
+    }
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+  });
+
+  // Correção: uma bolsa antiga salva no navegador (que saiu do catálogo)
+  // travava o carrinho e impedia que ele abrisse. Aqui ela é descartada.
+  Object.keys(cart).forEach(id => {
+    if (!products.some(p => p.id === id && !p.soldOut)) delete cart[id];
+  });
+  saveCart();
+  renderCart();
+})();
+</script>
+
+     
 </body>
 </html>
